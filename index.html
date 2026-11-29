@@ -369,13 +369,13 @@
 *التفاصيل:* ${payload.issue_description || 'لا يوجد'}
 *الوقت المفضل:* ${payload.preferred_time}`;
 
-        const waNumber = storeSettings.whatsapp_number || '967770000000';
+        const waNumber = storeSettings.whatsapp_number || '967775220613';
         window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank');
         alert(`تم تسجيل طلبك بنجاح برقم #${ticket.ticket_number} وتم تحويلك إلى واتساب!`);
         e.target.reset();
         document.getElementById('fileNameLabel').innerText = 'إرفاق صورة للجهاز أو العطل (اختياري)';
       } catch (err) {
-        alert('حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى.');
+        alert('تعذر إرسال الطلب: ' + (err.message || 'خطأ غير معروف'));
         console.error(err);
       } finally {
         btn.disabled = false;
@@ -425,7 +425,7 @@
       const statuses = {
         pending: '⏳ قيد المراجعة',
         confirmed: '✅ تم تأكيد الطلب',
-        on_the_way: '🔧 جاري الصيانة في المحل',
+        on_the_way: '🚚 جاري نقل الجهاز للمحل',
         completed: '🎉 تم الإصلاح وجاهز للاستلام',
         cancelled: '❌ ملغي'
       };
@@ -504,7 +504,7 @@
             <select id="st-${r.id}" class="rounded-lg border border-slate-200 px-2 py-1.5 text-xs">
               <option value="pending" ${r.status==='pending'?'selected':''}>قيد المراجعة</option>
               <option value="confirmed" ${r.status==='confirmed'?'selected':''}>مؤكد</option>
-              <option value="on_the_way" ${r.status==='on_the_way'?'selected':''}>جاري الصيانة في المحل</option>
+              <option value="on_the_way" ${r.status==='on_the_way'?'selected':''}>جاري نقل الجهاز للمحل</option>
               <option value="completed" ${r.status==='completed'?'selected':''}>مكتمل (تم الإصلاح)</option>
               <option value="cancelled" ${r.status==='cancelled'?'selected':''}>ملغي</option>
             </select>
@@ -521,7 +521,7 @@
       const warranty_months = parseInt(document.getElementById('war-' + id).value) || 0;
       const technician_notes = document.getElementById('note-' + id).value;
       const { error } = await db.from('maintenance_requests').update({ status, warranty_months, technician_notes }).eq('id', id);
-      if (error) return alert('خطأ في التحديث');
+      if (error) return alert('خطأ في التحديث: ' + error.message);
       alert('تم تحديث حالة الطلب بنجاح!');
       loadAdminRequests();
     }
@@ -535,7 +535,7 @@
         const { error } = await db.storage.from('images').upload(path, file);
         if (!error) image_url = db.storage.from('images').getPublicUrl(path).data.publicUrl;
       }
-      await db.from('products').insert([{
+      const { error } = await db.from('products').insert([{
         name: document.getElementById('prodName').value,
         category: document.getElementById('prodCategory').value,
         brand: document.getElementById('prodBrand').value,
@@ -543,6 +543,7 @@
         specifications: document.getElementById('prodSpecs').value,
         image_url
       }]);
+      if (error) return alert('خطأ في إضافة المنتج: ' + error.message);
       alert('تم إضافة المنتج بنجاح!');
       e.target.reset();
       loadAdminProducts();
@@ -591,7 +592,7 @@
         working_hours: document.getElementById('setHours').value,
       };
       const { error } = await db.from('store_settings').update(updated).eq('id', 1);
-      if (error) return alert('حدث خطأ أثناء الحفظ');
+      if (error) return alert('حدث خطأ أثناء الحفظ: ' + error.message);
       alert('تم حفظ إعدادات المحل بنجاح!');
       loadStoreSettings();
     }

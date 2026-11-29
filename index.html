@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بازياد للتبريد والتكييف | صيانة وبيع المكيفات والغسالات</title>
+  <!-- خط القاهرة العربي + Tailwind CSS + مكتبة Supabase -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; }
+    .tab-active { background-color: #ffffff; color: #0369a1; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- شريط العرض الترويجي -->
+  <div id="promoBanner" class="bg-sky-900 text-sky-100 text-center text-xs font-bold py-2 px-4 hidden"></div>
+
+  <!-- الهيدر -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('client')">
+        <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center text-xl shadow">❄️</div>
+        <div>
+          <h1 id="headerStoreName" class="text-base sm:text-lg font-extrabold text-slate-900">بازياد للتبريد والتكييف</h1>
+          <p class="text-[11px] text-slate-500">صيانة وبيع المكيفات والغسالات ومكيفات السيارات</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleAboutModal(true)" class="bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 px-3 py-2 rounded-xl text-xs font-bold transition">
+          ℹ️ عن المحل
+        </button>
+        <button onclick="switchView('admin')" title="لوحة الإدارة" class="bg-slate-100 hover:bg-slate-200 text-slate-600 p-2 rounded-xl text-xs font-bold transition">
+          🔒
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== واجهة العميل ==================== -->
+  <main id="clientView" class="max-w-4xl w-full mx-auto px-4 py-6 flex-1">
+    
+    <!-- أزرار التنقل الرئيسية -->
+    <div class="grid grid-cols-3 gap-2 bg-slate-200/70 p-1.5 rounded-2xl mb-6">
+      <button id="btn-tab-maintenance" onclick="switchClientTab('maintenance')" class="tab-active py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 transition">
+        🛠️ طلب صيانة
+      </button>
+      <button id="btn-tab-store" onclick="switchClientTab('store')" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 transition">
+        🛒 المتجر والأجهزة
+      </button>
+      <button id="btn-tab-track" onclick="switchClientTab('track')" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 transition">
+        🔍 طلباتي والضمان
+      </button>
+    </div>
+
+    <!-- 1. قسم طلب الصيانة -->
+    <section id="tab-maintenance">
+      <form id="maintenanceForm" onsubmit="submitMaintenance(event)" class="bg-white p-5 sm:p-7 rounded-2xl shadow-sm border border-slate-100 space-y-5">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2.5">1. اختر نوع الجهاز</label>
+          <div class="grid grid-cols-3 gap-2.5" id="deviceSelector">
+            <button type="button" data-device="home_ac" onclick="selectDevice('home_ac')" class="device-btn border-2 border-sky-600 bg-sky-50 text-sky-700 p-3.5 rounded-xl font-bold text-xs sm:text-sm flex flex-col items-center gap-1.5">
+              <span class="text-2xl">❄️</span> مكيف منزلي
+            </button>
+            <button type="button" data-device="washing_machine" onclick="selectDevice('washing_machine')" class="device-btn border-2 border-slate-100 bg-slate-50 text-slate-600 p-3.5 rounded-xl font-bold text-xs sm:text-sm flex flex-col items-center gap-1.5">
+              <span class="text-2xl">🧺</span> غسالة
+            </button>
+            <button type="button" data-device="car_ac" onclick="selectDevice('car_ac')" class="device-btn border-2 border-slate-100 bg-slate-50 text-slate-600 p-3.5 rounded-xl font-bold text-xs sm:text-sm flex flex-col items-center gap-1.5">
+              <span class="text-2xl">🚗</span> مكيف سيارة
+            </button>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">2. نوع العطل</label>
+            <select id="issueCategory" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-sky-500 outline-none">
+              <option value="ضعف أو انعدام التبريد">ضعف أو انعدام التبريد</option>
+              <option value="تعبئة غاز فريون">تعبئة غاز فريون</option>
+              <option value="تسريب مياه">تسريب مياه</option>
+              <option value="صوت مزعج أو اهتزاز">صوت مزعج أو اهتزاز</option>
+              <option value="الجهاز لا يعمل نهائياً">الجهاز لا يعمل نهائياً</option>
+              <option value="غسيل وتنظيف دوري">غسيل وتنظيف دوري</option>
+              <option value="عطل آخر">عطل آخر</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">الوقت المفضل للزيارة</label>
+            <select id="preferredTime" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-sky-500 outline-none">
+              <option value="في أقرب وقت (مستعجل)">في أقرب وقت (مستعجل)</option>
+              <option value="الفترة الصباحية (8 ص - 12 م)">الفترة الصباحية (8 ص - 12 م)</option>
+              <option value="الفترة المسائية (4 م - 10 م)">الفترة المسائية (4 م - 10 م)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">وصف إضافي للعطل (اختياري)</label>
+          <textarea id="issueDesc" rows="2" placeholder="مثال: المكيف يشتغل لكن الهواء حار، أو نوع الغسالة..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm focus:bg-white focus:border-sky-500 outline-none"></textarea>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">الاسم الكامل *</label>
+            <input id="custName" required type="text" placeholder="أدخل اسمك" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-sky-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم الجوال (واتساب) *</label>
+            <input id="custPhone" required type="tel" dir="ltr" placeholder="77XXXXXXX" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-left focus:bg-white focus:border-sky-500 outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">الموقع والعنوان</label>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="addressText" type="text" placeholder="الحي / الشارع / أقرب معلم" class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-sky-500 outline-none" />
+            <button type="button" id="gpsBtn" onclick="captureGPS()" class="bg-sky-100 hover:bg-sky-200 text-sky-700 px-4 py-2.5 rounded-xl text-xs font-bold transition">
+              📍 مشاركة موقعي (GPS)
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="flex items-center justify-center gap-2 border border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 rounded-xl p-3 text-xs font-semibold text-slate-600 cursor-pointer">
+            <span>📷 <span id="fileNameLabel">إرفاق صورة للجهاز أو العطل (اختياري)</span></span>
+            <input id="issueImage" type="file" accept="image/*" class="hidden" onchange="document.getElementById('fileNameLabel').innerText = this.files[0]?.name || 'إرفاق صورة'" />
+          </label>
+        </div>
+
+        <button id="submitMaintBtn" type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-600/20 transition">
+          إرسال الطلب والمتابعة عبر واتساب 📲
+        </button>
+      </form>
+    </section>
+
+    <!-- 2. قسم المتجر والأجهزة -->
+    <section id="tab-store" class="hidden">
+      <div id="productsGrid" class="grid sm:grid-cols-2 gap-4">
+        <div class="col-span-full bg-white p-8 rounded-2xl text-center text-sm text-slate-500">جاري تحميل المنتجات...</div>
+      </div>
+    </section>
+
+    <!-- 3. قسم متابعة الطلبات والضمان -->
+    <section id="tab-track" class="hidden space-y-4">
+      <form onsubmit="trackOrders(event)" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex gap-2">
+        <input id="trackPhoneInput" type="tel" required placeholder="أدخل رقم جوالك لعرض سجل الصيانة والضمان..." class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none" />
+        <button type="submit" class="bg-sky-600 hover:bg-sky-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold">بحث</button>
+      </form>
+      <div id="trackResults" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- ==================== لوحة تحكم الإدارة ==================== -->
+  <section id="adminView" class="hidden max-w-5xl w-full mx-auto px-4 py-6 flex-1">
+    <!-- نموذج تسجيل الدخول -->
+    <div id="adminLoginBox" class="max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mt-8">
+      <h2 class="text-lg font-extrabold text-slate-900 mb-1">دخول إدارة بازياد للتبريد والتكييف</h2>
+      <p class="text-xs text-slate-500 mb-4">أدخل البريد الإلكتروني وكلمة المرور المسجلة في Supabase</p>
+      <form onsubmit="adminLogin(event)" class="space-y-4">
+        <input id="adminEmail" type="email" required placeholder="البريد الإلكتروني" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" dir="ltr" />
+        <input id="adminPass" type="password" required placeholder="كلمة المرور" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" dir="ltr" />
+        <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-sm">تسجيل الدخول</button>
+      </form>
+    </div>
+
+    <!-- محتوى لوحة التحكم بعد الدخول -->
+    <div id="adminDashboard" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
+        <h2 class="font-extrabold text-slate-900">لوحة تحكم الإدارة</h2>
+        <div class="flex gap-2">
+          <button onclick="switchAdminTab('requests')" class="bg-sky-100 text-sky-800 px-3 py-1.5 rounded-xl text-xs font-bold">طلبات الصيانة</button>
+          <button onclick="switchAdminTab('products')" class="bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold">إدارة المتجر</button>
+          <button onclick="switchAdminTab('settings')" class="bg-slate-100 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold">إعدادات المحل</button>
+          <button onclick="adminLogout()" class="bg-rose-100 text-rose-700 px-3 py-1.5 rounded-xl text-xs font-bold">خروج</button>
+        </div>
+      </div>
+
+      <!-- تبويب إدارة الطلبات -->
+      <div id="admin-tab-requests" class="space-y-3"></div>
+
+      <!-- تبويب إدارة المنتجات -->
+      <div id="admin-tab-products" class="hidden space-y-4">
+        <form onsubmit="addProduct(event)" class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
+          <h3 class="font-bold text-sm text-slate-800">إضافة منتج / جهاز جديد للمتجر</h3>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <input id="prodName" required placeholder="اسم المنتج (مثال: مكيف جري 1.5 حصان)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            <select id="prodCategory" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
+              <option value="ac">مكيف</option>
+              <option value="washing_machine">غسالة</option>
+              <option value="spare_parts">قطعة غيار</option>
+            </select>
+            <input id="prodBrand" placeholder="الماركة (Gree, LG...)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          </div>
+          <div class="grid sm:grid-cols-3 gap-3">
+            <input id="prodPrice" required type="number" step="0.01" placeholder="السعر" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            <input id="prodSpecs" placeholder="المواصفات باختصار" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            <input id="prodImage" type="file" accept="image/*" class="text-xs py-1.5" />
+          </div>
+          <button type="submit" class="bg-emerald-600 text-white px-5 py-2 rounded-xl text-xs font-bold">+ حفظ المنتج</button>
+        </form>
+        <div id="adminProductsList" class="grid sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- تبويب إعدادات المحل والوصف -->
+      <div id="admin-tab-settings" class="hidden">
+        <form onsubmit="saveStoreSettings(event)" class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+          <h3 class="font-bold text-base text-slate-800">تعديل بيانات المحل وواتساب والوصف التعريفي</h3>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold mb-1">اسم المحل</label>
+              <input id="setStoreName" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">رقم واتساب الصيانة (دولي بدون +)</label>
+              <input id="setWhatsapp" required dir="ltr" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-left" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">شريط العرض الترويجي أعلى الموقع</label>
+            <input id="setPromo" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">عنوان نافذة "عن المحل"</label>
+            <input id="setAboutTitle" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">الوصف التعريفي للمحل</label>
+            <textarea id="setAboutDesc" rows="3" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></textarea>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold mb-1">العنوان</label>
+              <input id="setAddress" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">ساعات العمل</label>
+              <input id="setHours" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="bg-sky-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold">حفظ التعديلات</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== نافذة عن المحل (Modal) ==================== -->
+  <div id="aboutModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 relative shadow-2xl">
+      <button onclick="toggleAboutModal(false)" class="absolute left-4 top-4 bg-slate-100 hover:bg-slate-200 w-8 h-8 rounded-full text-slate-600 font-bold">✕</button>
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-xl bg-sky-600 text-white flex items-center justify-center text-2xl">❄️</div>
+        <div>
+          <h2 id="modalAboutTitle" class="text-lg font-extrabold text-slate-900">نبذة عن بازياد للتبريد والتكييف</h2>
+          <span class="text-xs text-sky-600 font-bold">جودة • سرعة • ضمان معتمد</span>
+        </div>
+      </div>
+      <p id="modalAboutDesc" class="text-sm text-slate-600 leading-relaxed mb-4"></p>
+      <div class="space-y-2 border-t border-slate-100 pt-3 text-xs text-slate-600">
+        <p>📍 <strong>العنوان:</strong> <span id="modalAddress"></span></p>
+        <p>⏰ <strong>أوقات العمل:</strong> <span id="modalHours"></span></p>
+      </div>
+      <a id="modalWaBtn" href="#" target="_blank" class="mt-5 block text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm">
+        تواصل معنا مباشرة عبر واتساب 📲
+      </a>
+    </div>
+  </div>
+
+  <!-- زر واتساب العائم -->
+  <a id="floatingWaBtn" href="#" target="_blank" class="fixed bottom-5 left-5 z-40 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3 rounded-full text-xs font-bold shadow-xl flex items-center gap-1.5">
+    <span>💬 واتساب المحل</span>
+  </a>
+
+  <!-- ==================== البرمجة والربط مع Supabase ==================== -->
+  <script>
+    const SUPABASE_URL = 'https://hhreduepewupeovdcerx.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_q1V_5CgnhXBe6rJCCjaFfA_TAHQp9RJ';
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let storeSettings = {};
+    let selectedDevice = 'home_ac';
+    let userCoords = null;
+
+    // تحميل البيانات عند فتح الصفحة
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadStoreSettings();
+      await loadProducts();
+      if (window.location.hash === '#admin') switchView('admin');
+    });
+
+    async function loadStoreSettings() {
+      const { data } = await db.from('store_settings').select('*').eq('id', 1).single();
+      if (!data) return;
+      storeSettings = data;
+
+      document.getElementById('headerStoreName').innerText = data.store_name;
+      if (data.promo_banner) {
+        const banner = document.getElementById('promoBanner');
+        banner.innerText = data.promo_banner;
+        banner.classList.remove('hidden');
+      }
+      document.getElementById('modalAboutTitle').innerText = data.about_title || data.store_name;
+      document.getElementById('modalAboutDesc').innerText = data.about_description || '';
+      document.getElementById('modalAddress').innerText = data.address || '';
+      document.getElementById('modalHours').innerText = data.working_hours || '';
+
+      const waLink = `https://wa.me/${data.whatsapp_number}?text=${encodeURIComponent('السلام عليكم ' + data.store_name)}`;
+      document.getElementById('floatingWaBtn').href = waLink;
+      document.getElementById('modalWaBtn').href = waLink;
+    }
+
+    function toggleAboutModal(show) {
+      document.getElementById('aboutModal').classList.toggle('hidden', !show);
+    }
+
+    function switchClientTab(tab) {
+      ['maintenance', 'store', 'track'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('btn-tab-' + t).classList.toggle('tab-active', t === tab);
+      });
+    }
+
+    function selectDevice(dev) {
+      selectedDevice = dev;
+      document.querySelectorAll('.device-btn').forEach(btn => {
+        const active = btn.dataset.device === dev;
+        btn.className = active
+          ? 'device-btn border-2 border-sky-600 bg-sky-50 text-sky-700 p-3.5 rounded-xl font-bold text-xs sm:text-sm flex flex-col items-center gap-1.5'
+          : 'device-btn border-2 border-slate-100 bg-slate-50 text-slate-600 p-3.5 rounded-xl font-bold text-xs sm:text-sm flex flex-col items-center gap-1.5';
+      });
+    }
+
+    function captureGPS() {
+      if (!navigator.geolocation) return alert('المتصفح لا يدعم تحديد الموقع');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          const btn = document.getElementById('gpsBtn');
+          btn.innerText = '✅ تم التقاط الموقع بنجاح';
+          btn.className = 'bg-emerald-100 text-emerald-800 border border-emerald-300 px-4 py-2.5 rounded-xl text-xs font-bold';
+        },
+        () => alert('تعذر تحديد الموقع، يرجى كتابة العنوان يدوياً')
+      );
+    }
+
+    // إرسال طلب الصيانة + الحفظ في Supabase + التحويل لواتساب
+    async function submitMaintenance(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitMaintBtn');
+      btn.disabled = true;
+      btn.innerText = 'جاري حفظ الطلب...';
+
+      try {
+        let imageUrl = null;
+        const fileInput = document.getElementById('issueImage');
+        if (fileInput.files.length > 0) {
+          const file = fileInput.files[0];
+          const path = `issues/${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+          const { error: upErr } = await db.storage.from('images').upload(path, file);
+          if (!upErr) {
+            imageUrl = db.storage.from('images').getPublicUrl(path).data.publicUrl;
+          }
+        }
+
+        const payload = {
+          customer_name: document.getElementById('custName').value,
+          customer_phone: document.getElementById('custPhone').value,
+          device_type: selectedDevice,
+          issue_category: document.getElementById('issueCategory').value,
+          issue_description: document.getElementById('issueDesc').value,
+          address_text: document.getElementById('addressText').value,
+          preferred_time: document.getElementById('preferredTime').value,
+          latitude: userCoords?.lat || null,
+          longitude: userCoords?.lng || null,
+          image_url: imageUrl
+        };
+
+        const { data: ticket, error } = await db.from('maintenance_requests').insert([payload]).select('ticket_number').single();
+        if (error) throw error;
+
+        const devNames = { home_ac: 'مكيف منزلي', washing_machine: 'غسالة', car_ac: 'مكيف سيارة' };
+        const mapUrl = userCoords ? `https://maps.google.com/?q=${userCoords.lat},${userCoords.lng}` : 'غير محدد';
+
+        const msg = `*طلب صيانة جديد - ${storeSettings.store_name || 'بازياد للتبريد والتكييف'}* 🛠️
+*رقم الطلب:* #${ticket.ticket_number}
+------------------------
+*الاسم:* ${payload.customer_name}
+*الجوال:* ${payload.customer_phone}
+*الجهاز:* ${devNames[payload.device_type]}
+*العطل:* ${payload.issue_category}
+*التفاصيل:* ${payload.issue_description || 'لا يوجد'}
+*العنوان:* ${payload.address_text || 'حسب الموقع'}
+*الوقت المفضل:* ${payload.preferred_time}
+*الموقع:* ${mapUrl}`;
+
+        const waNumber = storeSettings.whatsapp_number || '967770000000';
+        window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank');
+        alert(`تم تسجيل طلبك بنجاح برقم #${ticket.ticket_number} وتم تحويلك إلى واتساب!`);
+        e.target.reset();
+      } catch (err) {
+        alert('حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى.');
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'إرسال الطلب والمتابعة عبر واتساب 📲';
+      }
+    }
+
+    // تحميل منتجات المتجر
+    async function loadProducts() {
+      const { data } = await db.from('products').select('*').eq('in_stock', true).order('created_at', { ascending: false });
+      const grid = document.getElementById('productsGrid');
+      if (!data || data.length === 0) {
+        grid.innerHTML = '<div class="col-span-full bg-white p-8 rounded-2xl text-center text-sm text-slate-500">لا توجد منتجات مضافة حالياً.</div>';
+        return;
+      }
+      grid.innerHTML = data.map(p => `
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between">
+          <div>
+            ${p.image_url ? `<img src="${p.image_url}" class="w-full h-44 object-cover rounded-xl mb-3" />` : ''}
+            <div class="flex justify-between items-start gap-2">
+              <h3 class="font-bold text-slate-900">${p.name}</h3>
+              <span class="bg-sky-50 text-sky-700 text-xs font-bold px-2 py-0.5 rounded-lg">${p.brand || ''}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">${p.specifications || ''}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-lg font-extrabold text-emerald-700">${p.price}</span>
+            <button onclick="orderProductWa('${p.name}', '${p.price}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl">اطلب عبر واتساب</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function orderProductWa(name, price) {
+      const msg = `السلام عليكم *${storeSettings.store_name}*، أرغب بشراء:\n- *المنتج:* ${name}\n- *السعر:* ${price}\nهل متوفر مع خدمة التركيب؟`;
+      window.open(`https://wa.me/${storeSettings.whatsapp_number}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // تتبع الطلبات والضمان
+    async function trackOrders(e) {
+      e.preventDefault();
+      const phone = document.getElementById('trackPhoneInput').value.trim();
+      const { data } = await db.from('maintenance_requests').select('*').eq('customer_phone', phone).order('created_at', { ascending: false });
+      const box = document.getElementById('trackResults');
+      if (!data || data.length === 0) {
+        box.innerHTML = '<div class="bg-white p-6 rounded-2xl text-center text-sm text-slate-500">لا توجد طلبات مسجلة بهذا الرقم.</div>';
+        return;
+      }
+      const statuses = {
+        pending: '⏳ قيد المراجعة',
+        confirmed: '✅ تم تأكيد الموعد',
+        on_the_way: '🚗 الفني في الطريق',
+        completed: '🎉 تم الإصلاح',
+        cancelled: '❌ ملغي'
+      };
+      box.innerHTML = data.map(r => `
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-extrabold text-sky-700">طلب #${r.ticket_number}</span>
+            <span class="text-xs font-bold bg-slate-100 px-3 py-1 rounded-full">${statuses[r.status] || r.status}</span>
+          </div>
+          <p class="text-sm font-semibold">العطل: ${r.issue_category}</p>
+          ${r.technician_notes ? `<p class="text-xs bg-slate-50 p-2 rounded-lg text-slate-600">ملاحظات الفني: ${r.technician_notes}</p>` : ''}
+          ${r.warranty_expires_at ? `<p class="text-xs font-bold text-emerald-700 bg-emerald-50 p-2 rounded-lg">🛡️ الضمان ساري حتى: ${new Date(r.warranty_expires_at).toLocaleDateString('ar-EG')}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // ==================== وظائف لوحة الإدارة ====================
+    async function switchView(view) {
+      document.getElementById('clientView').classList.toggle('hidden', view !== 'client');
+      document.getElementById('adminView').classList.toggle('hidden', view !== 'admin');
+      if (view === 'admin') {
+        const { data: { session } } = await db.auth.getSession();
+        if (session) showAdminDashboard();
+      }
+    }
+
+    async function adminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('adminEmail').value;
+      const password = document.getElementById('adminPass').value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) return alert('بيانات الدخول غير صحيحة: ' + error.message);
+      showAdminDashboard();
+    }
+
+    async function adminLogout() {
+      await db.auth.signOut();
+      document.getElementById('adminLoginBox').classList.remove('hidden');
+      document.getElementById('adminDashboard').classList.add('hidden');
+    }
+
+    function showAdminDashboard() {
+      document.getElementById('adminLoginBox').classList.add('hidden');
+      document.getElementById('adminDashboard').classList.remove('hidden');
+      loadAdminRequests();
+      loadAdminProducts();
+      fillSettingsForm();
+    }
+
+    function switchAdminTab(tab) {
+      ['requests', 'products', 'settings'].forEach(t => {
+        document.getElementById('admin-tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+    }
+
+    async function loadAdminRequests() {
+      const { data } = await db.from('maintenance_requests').select('*').order('created_at', { ascending: false });
+      const box = document.getElementById('admin-tab-requests');
+      if (!data) return;
+      box.innerHTML = data.map(r => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <span class="font-extrabold text-sky-700">#${r.ticket_number} - ${r.customer_name}</span>
+              <span class="text-xs text-slate-500 mr-2">(${r.customer_phone})</span>
+            </div>
+            <div class="flex gap-2">
+              <a href="https://wa.me/${r.customer_phone.startsWith('967') ? r.customer_phone : '967' + r.customer_phone}" target="_blank" class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-lg text-xs font-bold">واتساب العميل</a>
+              ${r.latitude ? `<a href="https://maps.google.com/?q=${r.latitude},${r.longitude}" target="_blank" class="bg-sky-100 text-sky-800 px-3 py-1 rounded-lg text-xs font-bold">📍 الخريطة</a>` : ''}
+            </div>
+          </div>
+          <p class="text-xs text-slate-700"><strong>العطل:</strong> ${r.issue_category} | <strong>العنوان:</strong> ${r.address_text || '-'}</p>
+          ${r.image_url ? `<a href="${r.image_url}" target="_blank" class="text-xs text-sky-600 underline">عرض صورة العطل المرفقة</a>` : ''}
+          <div class="grid sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100">
+            <select id="st-${r.id}" class="rounded-lg border border-slate-200 px-2 py-1.5 text-xs">
+              <option value="pending" ${r.status==='pending'?'selected':''}>قيد المراجعة</option>
+              <option value="confirmed" ${r.status==='confirmed'?'selected':''}>مؤكد</option>
+              <option value="on_the_way" ${r.status==='on_the_way'?'selected':''}>الفني في الطريق</option>
+              <option value="completed" ${r.status==='completed'?'selected':''}>مكتمل (تم الإصلاح)</option>
+              <option value="cancelled" ${r.status==='cancelled'?'selected':''}>ملغي</option>
+            </select>
+            <input id="war-${r.id}" type="number" value="${r.warranty_months || 0}" placeholder="الضمان (أشهر)" class="rounded-lg border border-slate-200 px-2 py-1.5 text-xs" />
+            <input id="note-${r.id}" value="${r.technician_notes || ''}" placeholder="ملاحظات الفني" class="rounded-lg border border-slate-200 px-2 py-1.5 text-xs" />
+            <button onclick="updateRequest('${r.id}')" class="bg-sky-600 text-white rounded-lg py-1.5 text-xs font-bold">حفظ التحديث</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function updateRequest(id) {
+      const status = document.getElementById('st-' + id).value;
+      const warranty_months = parseInt(document.getElementById('war-' + id).value) || 0;
+      const technician_notes = document.getElementById('note-' + id).value;
+      const { error } = await db.from('maintenance_requests').update({ status, warranty_months, technician_notes }).eq('id', id);
+      if (error) return alert('خطأ في التحديث');
+      alert('تم تحديث حالة الطلب بنجاح!');
+      loadAdminRequests();
+    }
+
+    async function addProduct(e) {
+      e.preventDefault();
+      let image_url = null;
+      const file = document.getElementById('prodImage').files[0];
+      if (file) {
+        const path = `products/${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+        const { error } = await db.storage.from('images').upload(path, file);
+        if (!error) image_url = db.storage.from('images').getPublicUrl(path).data.publicUrl;
+      }
+      await db.from('products').insert([{
+        name: document.getElementById('prodName').value,
+        category: document.getElementById('prodCategory').value,
+        brand: document.getElementById('prodBrand').value,
+        price: parseFloat(document.getElementById('prodPrice').value),
+        specifications: document.getElementById('prodSpecs').value,
+        image_url
+      }]);
+      alert('تم إضافة المنتج بنجاح!');
+      e.target.reset();
+      loadAdminProducts();
+      loadProducts();
+    }
+
+    async function loadAdminProducts() {
+      const { data } = await db.from('products').select('*').order('created_at', { ascending: false });
+      document.getElementById('adminProductsList').innerHTML = (data || []).map(p => `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 flex justify-between items-center">
+          <div>
+            <p class="font-bold text-sm">${p.name}</p>
+            <p class="text-xs text-slate-500">السعر: ${p.price}</p>
+          </div>
+          <button onclick="deleteProduct('${p.id}')" class="bg-rose-100 text-rose-700 px-3 py-1 rounded-lg text-xs font-bold">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('حذف المنتج؟')) return;
+      await db.from('products').delete().eq('id', id);
+      loadAdminProducts();
+      loadProducts();
+    }
+
+    function fillSettingsForm() {
+      document.getElementById('setStoreName').value = storeSettings.store_name || '';
+      document.getElementById('setWhatsapp').value = storeSettings.whatsapp_number || '';
+      document.getElementById('setPromo').value = storeSettings.promo_banner || '';
+      document.getElementById('setAboutTitle').value = storeSettings.about_title || '';
+      document.getElementById('setAboutDesc').value = storeSettings.about_description || '';
+      document.getElementById('setAddress').value = storeSettings.address || '';
+      document.getElementById('setHours').value = storeSettings.working_hours || '';
+    }
+
+    async function saveStoreSettings(e) {
+      e.preventDefault();
+      const updated = {
+        store_name: document.getElementById('setStoreName').value,
+        whatsapp_number: document.getElementById('setWhatsapp').value,
+        promo_banner: document.getElementById('setPromo').value,
+        about_title: document.getElementById('setAboutTitle').value,
+        about_description: document.getElementById('setAboutDesc').value,
+        address: document.getElementById('setAddress').value,
+        working_hours: document.getElementById('setHours').value,
+      };
+      const { error } = await db.from('store_settings').update(updated).eq('id', 1);
+      if (error) return alert('حدث خطأ أثناء الحفظ');
+      alert('تم حفظ إعدادات المحل بنجاح!');
+      loadStoreSettings();
+    }
+  </script>
+</body>
+</html>

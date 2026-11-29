@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بازياد للتبريد والتكييف | صيانة وبيع المكيفات والغسالات</title>
-  <!-- خط القاهرة العربي + Tailwind CSS + مكتبة Supabase -->
+  <title>بازياد للتبريد والتكييف | صيانة وبيع المكيفات والثلاجات والغسالات</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -25,7 +24,7 @@
         <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center text-xl shadow">❄️</div>
         <div>
           <h1 id="headerStoreName" class="text-base sm:text-lg font-extrabold text-slate-900">بازياد للتبريد والتكييف</h1>
-          <p class="text-[11px] text-slate-500">صيانة وبيع المكيفات والغسالات ومكيفات السيارات</p>
+          <p class="text-[11px] text-slate-500">صيانة وبيع المكيفات، الثلاجات والبرادات، الغسالات، ومكيفات السيارات</p>
         </div>
       </div>
 
@@ -61,9 +60,12 @@
       <form id="maintenanceForm" onsubmit="submitMaintenance(event)" class="bg-white p-5 sm:p-7 rounded-2xl shadow-sm border border-slate-100 space-y-5">
         <div>
           <label class="block text-sm font-bold text-slate-700 mb-2.5">1. اختر نوع الجهاز</label>
-          <div class="grid grid-cols-3 gap-2.5" id="deviceSelector">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="deviceSelector">
             <button type="button" data-device="home_ac" onclick="selectDevice('home_ac')" class="device-btn border-2 border-sky-600 bg-sky-50 text-sky-700 p-3.5 rounded-xl font-bold text-xs sm:text-sm flex flex-col items-center gap-1.5">
-              <span class="text-2xl">❄️</span> مكيف منزلي
+              <span class="text-2xl">❄️</span> مكيف
+            </button>
+            <button type="button" data-device="fridge" onclick="selectDevice('fridge')" class="device-btn border-2 border-slate-100 bg-slate-50 text-slate-600 p-3.5 rounded-xl font-bold text-xs sm:text-sm flex flex-col items-center gap-1.5">
+              <span class="text-2xl">🧊</span> ثلاجة / براد
             </button>
             <button type="button" data-device="washing_machine" onclick="selectDevice('washing_machine')" class="device-btn border-2 border-slate-100 bg-slate-50 text-slate-600 p-3.5 rounded-xl font-bold text-xs sm:text-sm flex flex-col items-center gap-1.5">
               <span class="text-2xl">🧺</span> غسالة
@@ -78,9 +80,10 @@
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5">2. نوع العطل</label>
             <select id="issueCategory" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-sky-500 outline-none">
-              <option value="ضعف أو انعدام التبريد">ضعف أو انعدام التبريد</option>
+              <option value="ضعف أو انعدام التبريد / التجميد">ضعف أو انعدام التبريد / التجميد</option>
               <option value="تعبئة غاز فريون">تعبئة غاز فريون</option>
               <option value="تسريب مياه">تسريب مياه</option>
+              <option value="تلف الكمبروسر أو الثرموستات">تلف الكمبروسر أو الثرموستات</option>
               <option value="صوت مزعج أو اهتزاز">صوت مزعج أو اهتزاز</option>
               <option value="الجهاز لا يعمل نهائياً">الجهاز لا يعمل نهائياً</option>
               <option value="غسيل وتنظيف دوري">غسيل وتنظيف دوري</option>
@@ -89,9 +92,9 @@
           </div>
 
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1.5">الوقت المفضل للزيارة</label>
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">وقت الحضور أو التواصل المفضل</label>
             <select id="preferredTime" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-sky-500 outline-none">
-              <option value="في أقرب وقت (مستعجل)">في أقرب وقت (مستعجل)</option>
+              <option value="في أقرب وقت">في أقرب وقت</option>
               <option value="الفترة الصباحية (8 ص - 12 م)">الفترة الصباحية (8 ص - 12 م)</option>
               <option value="الفترة المسائية (4 م - 10 م)">الفترة المسائية (4 م - 10 م)</option>
             </select>
@@ -100,7 +103,7 @@
 
         <div>
           <label class="block text-sm font-bold text-slate-700 mb-1.5">وصف إضافي للعطل (اختياري)</label>
-          <textarea id="issueDesc" rows="2" placeholder="مثال: المكيف يشتغل لكن الهواء حار، أو نوع الغسالة..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm focus:bg-white focus:border-sky-500 outline-none"></textarea>
+          <textarea id="issueDesc" rows="2" placeholder="مثال: الثلاجة تشتغل لكن لا تبرد، أو نوع المكيف / الغسالة..." class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm focus:bg-white focus:border-sky-500 outline-none"></textarea>
         </div>
 
         <div class="grid sm:grid-cols-2 gap-4">
@@ -111,16 +114,6 @@
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم الجوال (واتساب) *</label>
             <input id="custPhone" required type="tel" dir="ltr" placeholder="77XXXXXXX" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-left focus:bg-white focus:border-sky-500 outline-none" />
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1.5">الموقع والعنوان</label>
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            <input id="addressText" type="text" placeholder="الحي / الشارع / أقرب معلم" class="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-sky-500 outline-none" />
-            <button type="button" id="gpsBtn" onclick="captureGPS()" class="bg-sky-100 hover:bg-sky-200 text-sky-700 px-4 py-2.5 rounded-xl text-xs font-bold transition">
-              📍 مشاركة موقعي (GPS)
-            </button>
           </div>
         </div>
 
@@ -156,7 +149,6 @@
 
   <!-- ==================== لوحة تحكم الإدارة ==================== -->
   <section id="adminView" class="hidden max-w-5xl w-full mx-auto px-4 py-6 flex-1">
-    <!-- نموذج تسجيل الدخول -->
     <div id="adminLoginBox" class="max-w-md mx-auto bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mt-8">
       <h2 class="text-lg font-extrabold text-slate-900 mb-1">دخول إدارة بازياد للتبريد والتكييف</h2>
       <p class="text-xs text-slate-500 mb-4">أدخل البريد الإلكتروني وكلمة المرور المسجلة في Supabase</p>
@@ -167,7 +159,6 @@
       </form>
     </div>
 
-    <!-- محتوى لوحة التحكم بعد الدخول -->
     <div id="adminDashboard" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
         <h2 class="font-extrabold text-slate-900">لوحة تحكم الإدارة</h2>
@@ -179,21 +170,20 @@
         </div>
       </div>
 
-      <!-- تبويب إدارة الطلبات -->
       <div id="admin-tab-requests" class="space-y-3"></div>
 
-      <!-- تبويب إدارة المنتجات -->
       <div id="admin-tab-products" class="hidden space-y-4">
         <form onsubmit="addProduct(event)" class="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
           <h3 class="font-bold text-sm text-slate-800">إضافة منتج / جهاز جديد للمتجر</h3>
           <div class="grid sm:grid-cols-3 gap-3">
-            <input id="prodName" required placeholder="اسم المنتج (مثال: مكيف جري 1.5 حصان)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            <input id="prodName" required placeholder="اسم المنتج (مثال: ثلاجة سامسونج 18 قدم)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
             <select id="prodCategory" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
               <option value="ac">مكيف</option>
+              <option value="fridge">ثلاجة / براد</option>
               <option value="washing_machine">غسالة</option>
               <option value="spare_parts">قطعة غيار</option>
             </select>
-            <input id="prodBrand" placeholder="الماركة (Gree, LG...)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            <input id="prodBrand" placeholder="الماركة (Gree, LG, Samsung...)" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
           </div>
           <div class="grid sm:grid-cols-3 gap-3">
             <input id="prodPrice" required type="number" step="0.01" placeholder="السعر" class="rounded-xl border border-slate-200 px-3 py-2 text-sm" />
@@ -205,7 +195,6 @@
         <div id="adminProductsList" class="grid sm:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- تبويب إعدادات المحل والوصف -->
       <div id="admin-tab-settings" class="hidden">
         <form onsubmit="saveStoreSettings(event)" class="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
           <h3 class="font-bold text-base text-slate-800">تعديل بيانات المحل وواتساب والوصف التعريفي</h3>
@@ -233,7 +222,7 @@
           </div>
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-xs font-bold mb-1">العنوان</label>
+              <label class="block text-xs font-bold mb-1">موقع المحل</label>
               <input id="setAddress" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
             </div>
             <div>
@@ -260,7 +249,7 @@
       </div>
       <p id="modalAboutDesc" class="text-sm text-slate-600 leading-relaxed mb-4"></p>
       <div class="space-y-2 border-t border-slate-100 pt-3 text-xs text-slate-600">
-        <p>📍 <strong>العنوان:</strong> <span id="modalAddress"></span></p>
+        <p>📍 <strong>موقع المحل:</strong> <span id="modalAddress"></span></p>
         <p>⏰ <strong>أوقات العمل:</strong> <span id="modalHours"></span></p>
       </div>
       <a id="modalWaBtn" href="#" target="_blank" class="mt-5 block text-center bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm">
@@ -281,11 +270,16 @@
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    const DEVICE_NAMES = {
+      home_ac: 'مكيف',
+      fridge: 'ثلاجة / براد',
+      washing_machine: 'غسالة',
+      car_ac: 'مكيف سيارة'
+    };
+
     let storeSettings = {};
     let selectedDevice = 'home_ac';
-    let userCoords = null;
 
-    // تحميل البيانات عند فتح الصفحة
     window.addEventListener('DOMContentLoaded', async () => {
       await loadStoreSettings();
       await loadProducts();
@@ -334,20 +328,6 @@
       });
     }
 
-    function captureGPS() {
-      if (!navigator.geolocation) return alert('المتصفح لا يدعم تحديد الموقع');
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          const btn = document.getElementById('gpsBtn');
-          btn.innerText = '✅ تم التقاط الموقع بنجاح';
-          btn.className = 'bg-emerald-100 text-emerald-800 border border-emerald-300 px-4 py-2.5 rounded-xl text-xs font-bold';
-        },
-        () => alert('تعذر تحديد الموقع، يرجى كتابة العنوان يدوياً')
-      );
-    }
-
-    // إرسال طلب الصيانة + الحفظ في Supabase + التحويل لواتساب
     async function submitMaintenance(e) {
       e.preventDefault();
       const btn = document.getElementById('submitMaintBtn');
@@ -372,35 +352,28 @@
           device_type: selectedDevice,
           issue_category: document.getElementById('issueCategory').value,
           issue_description: document.getElementById('issueDesc').value,
-          address_text: document.getElementById('addressText').value,
           preferred_time: document.getElementById('preferredTime').value,
-          latitude: userCoords?.lat || null,
-          longitude: userCoords?.lng || null,
           image_url: imageUrl
         };
 
         const { data: ticket, error } = await db.from('maintenance_requests').insert([payload]).select('ticket_number').single();
         if (error) throw error;
 
-        const devNames = { home_ac: 'مكيف منزلي', washing_machine: 'غسالة', car_ac: 'مكيف سيارة' };
-        const mapUrl = userCoords ? `https://maps.google.com/?q=${userCoords.lat},${userCoords.lng}` : 'غير محدد';
-
         const msg = `*طلب صيانة جديد - ${storeSettings.store_name || 'بازياد للتبريد والتكييف'}* 🛠️
 *رقم الطلب:* #${ticket.ticket_number}
 ------------------------
 *الاسم:* ${payload.customer_name}
 *الجوال:* ${payload.customer_phone}
-*الجهاز:* ${devNames[payload.device_type]}
+*الجهاز:* ${DEVICE_NAMES[payload.device_type]}
 *العطل:* ${payload.issue_category}
 *التفاصيل:* ${payload.issue_description || 'لا يوجد'}
-*العنوان:* ${payload.address_text || 'حسب الموقع'}
-*الوقت المفضل:* ${payload.preferred_time}
-*الموقع:* ${mapUrl}`;
+*الوقت المفضل:* ${payload.preferred_time}`;
 
         const waNumber = storeSettings.whatsapp_number || '967770000000';
         window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank');
         alert(`تم تسجيل طلبك بنجاح برقم #${ticket.ticket_number} وتم تحويلك إلى واتساب!`);
         e.target.reset();
+        document.getElementById('fileNameLabel').innerText = 'إرفاق صورة للجهاز أو العطل (اختياري)';
       } catch (err) {
         alert('حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى.');
         console.error(err);
@@ -410,7 +383,6 @@
       }
     }
 
-    // تحميل منتجات المتجر
     async function loadProducts() {
       const { data } = await db.from('products').select('*').eq('in_stock', true).order('created_at', { ascending: false });
       const grid = document.getElementById('productsGrid');
@@ -437,11 +409,10 @@
     }
 
     function orderProductWa(name, price) {
-      const msg = `السلام عليكم *${storeSettings.store_name}*، أرغب بشراء:\n- *المنتج:* ${name}\n- *السعر:* ${price}\nهل متوفر مع خدمة التركيب؟`;
+      const msg = `السلام عليكم *${storeSettings.store_name}*، أرغب بشراء:\n- *المنتج:* ${name}\n- *السعر:* ${price}\nهل متوفر في المحل؟`;
       window.open(`https://wa.me/${storeSettings.whatsapp_number}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    // تتبع الطلبات والضمان
     async function trackOrders(e) {
       e.preventDefault();
       const phone = document.getElementById('trackPhoneInput').value.trim();
@@ -453,15 +424,15 @@
       }
       const statuses = {
         pending: '⏳ قيد المراجعة',
-        confirmed: '✅ تم تأكيد الموعد',
-        on_the_way: '🚗 الفني في الطريق',
-        completed: '🎉 تم الإصلاح',
+        confirmed: '✅ تم تأكيد الطلب',
+        on_the_way: '🔧 جاري الصيانة في المحل',
+        completed: '🎉 تم الإصلاح وجاهز للاستلام',
         cancelled: '❌ ملغي'
       };
       box.innerHTML = data.map(r => `
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-2">
           <div class="flex justify-between items-center">
-            <span class="font-extrabold text-sky-700">طلب #${r.ticket_number}</span>
+            <span class="font-extrabold text-sky-700">طلب #${r.ticket_number} (${DEVICE_NAMES[r.device_type] || ''})</span>
             <span class="text-xs font-bold bg-slate-100 px-3 py-1 rounded-full">${statuses[r.status] || r.status}</span>
           </div>
           <p class="text-sm font-semibold">العطل: ${r.issue_category}</p>
@@ -519,20 +490,21 @@
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
               <span class="font-extrabold text-sky-700">#${r.ticket_number} - ${r.customer_name}</span>
+              <span class="bg-sky-50 text-sky-800 text-xs font-bold px-2 py-0.5 rounded-md mr-1">${DEVICE_NAMES[r.device_type] || ''}</span>
               <span class="text-xs text-slate-500 mr-2">(${r.customer_phone})</span>
             </div>
             <div class="flex gap-2">
               <a href="https://wa.me/${r.customer_phone.startsWith('967') ? r.customer_phone : '967' + r.customer_phone}" target="_blank" class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-lg text-xs font-bold">واتساب العميل</a>
-              ${r.latitude ? `<a href="https://maps.google.com/?q=${r.latitude},${r.longitude}" target="_blank" class="bg-sky-100 text-sky-800 px-3 py-1 rounded-lg text-xs font-bold">📍 الخريطة</a>` : ''}
             </div>
           </div>
-          <p class="text-xs text-slate-700"><strong>العطل:</strong> ${r.issue_category} | <strong>العنوان:</strong> ${r.address_text || '-'}</p>
+          <p class="text-xs text-slate-700"><strong>العطل:</strong> ${r.issue_category} | <strong>الوقت المفضل:</strong> ${r.preferred_time || '-'}</p>
+          ${r.issue_description ? `<p class="text-xs text-slate-600"><strong>الوصف:</strong> ${r.issue_description}</p>` : ''}
           ${r.image_url ? `<a href="${r.image_url}" target="_blank" class="text-xs text-sky-600 underline">عرض صورة العطل المرفقة</a>` : ''}
           <div class="grid sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100">
             <select id="st-${r.id}" class="rounded-lg border border-slate-200 px-2 py-1.5 text-xs">
               <option value="pending" ${r.status==='pending'?'selected':''}>قيد المراجعة</option>
               <option value="confirmed" ${r.status==='confirmed'?'selected':''}>مؤكد</option>
-              <option value="on_the_way" ${r.status==='on_the_way'?'selected':''}>الفني في الطريق</option>
+              <option value="on_the_way" ${r.status==='on_the_way'?'selected':''}>جاري الصيانة في المحل</option>
               <option value="completed" ${r.status==='completed'?'selected':''}>مكتمل (تم الإصلاح)</option>
               <option value="cancelled" ${r.status==='cancelled'?'selected':''}>ملغي</option>
             </select>
